@@ -1,0 +1,325 @@
+modules:
+  rovo:mcp:
+    - key: countersign-mcp
+      name: Countersign
+      tools:
+        - request-countersign
+        - get-countersign-status
+        - get-countersign-record
+        - find-runbooks
+        - start-runbook-run
+        - get-runbook-run
+        - record-runbook-step
+        - request-runbook-step
+  action:
+    - key: request-countersign
+      name: Ask for a countersign to move a work item
+      function: requestCountersign
+      actionVerb: CREATE
+      description: "Asks a teammate to countersign moving a Jira work item to another
+        status. Moves nothing: it returns an approval ID, and the move works
+        only after someone else approves in the Countersign panel. No tool can
+        approve."
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: The Jira key, such as INC-118.
+        moveTo:
+          title: Status to move to
+          type: string
+          required: true
+          description: The status or transition name, such as Mitigated.
+        summary:
+          title: Why
+          type: string
+          required: true
+          description: One or two sentences on why the move is safe now. The approver
+            reads this.
+        agentName:
+          title: Agent name
+          type: string
+          required: false
+          description: The name of the agent or MCP client asking.
+    - key: get-countersign-status
+      name: Check a countersign request
+      function: countersignStatus
+      actionVerb: GET
+      description: "Says whether a countersign request is waiting, approved, turned
+        down, expired or used, who decided, and what to do next."
+      inputs:
+        approvalId:
+          title: Approval ID
+          type: string
+          required: true
+          description: The ID a request tool returned.
+    - key: get-countersign-record
+      name: Read the countersign record of a work item
+      function: countersignRecord
+      actionVerb: GET
+      description: "Lists who asked for what on a Jira work item, through which agent,
+        and who countersigned or turned it down. Answers questions like \"who
+        approved the failover?\""
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: The Jira key, such as INC-118.
+    - key: find-runbooks
+      name: Find runbooks
+      function: findRunbooks
+      actionVerb: GET
+      description: "Lists Confluence pages labelled countersign-runbook that you can
+        see, newest first."
+      inputs:
+        search:
+          title: Title contains
+          type: string
+          required: false
+          description: Words from the runbook title, such as failover.
+    - key: start-runbook-run
+      name: Start a runbook run on a work item
+      function: startRunbookRun
+      actionVerb: CREATE
+      description: "Starts following a Confluence runbook for a Jira work item. The
+        run keeps the page version it started from and marks each step safe or
+        risky. The same page version returns the same run."
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: The Jira key, such as INC-118.
+        pageId:
+          title: Runbook page ID
+          type: string
+          required: true
+          description: The Confluence page ID from find-runbooks.
+        agentName:
+          title: Agent name
+          type: string
+          required: false
+          description: The name of the agent or MCP client running it.
+    - key: get-runbook-run
+      name: Check a runbook run
+      function: runbookRunStatus
+      actionVerb: GET
+      description: "Shows each step of a runbook run: done, safe to run, waiting for a
+        countersign or countersigned. Also says if the page was edited mid-run."
+      inputs:
+        runId:
+          title: Run ID
+          type: string
+          required: true
+          description: The ID start-runbook-run returned.
+    - key: record-runbook-step
+      name: Record a runbook step as done
+      function: recordStep
+      actionVerb: UPDATE
+      description: "Records that you ran a runbook step. Safe steps record straight
+        away. Risky steps are refused until a teammate countersigns, so never
+        run one before get-runbook-run says it's countersigned."
+      inputs:
+        runId:
+          title: Run ID
+          type: string
+          required: true
+          description: The ID start-runbook-run returned.
+        stepNumber:
+          title: Step number
+          type: integer
+          required: true
+          description: The step's number in the runbook, starting at 1.
+        note:
+          title: Note
+          type: string
+          required: false
+          description: What you saw when you ran it, such as the error rate after.
+    - key: request-runbook-step
+      name: Ask for a countersign on a risky runbook step
+      function: requestStep
+      actionVerb: CREATE
+      description: "Asks a teammate to countersign a risky runbook step. Runs nothing:
+        it returns an approval ID, and someone else has to approve in the
+        Countersign panel on the work item. No tool can approve."
+      inputs:
+        runId:
+          title: Run ID
+          type: string
+          required: true
+          description: The ID start-runbook-run returned.
+        stepNumber:
+          title: Step number
+          type: integer
+          required: true
+          description: The risky step's number in the runbook.
+        summary:
+          title: Why
+          type: string
+          required: true
+          description: One or two sentences on why this step is needed now. The approver
+            reads this.
+        agentName:
+          title: Agent name
+          type: string
+          required: false
+          description: The name of the agent or MCP client asking.
+  jira:workflowValidator:
+    - key: countersign-validator
+      name: Countersign
+      description: Stops the move until a teammate countersigns it in the Countersign panel.
+      function: validateMove
+  jira:issuePanel:
+    - key: countersign-panel
+      title: Countersign
+      icon: resource:panel;icon.svg
+      resource: panel
+      resolver:
+        function: ui
+  function:
+    - key: requestCountersign
+      handler: index.requestCountersign
+    - key: countersignStatus
+      handler: index.countersignStatus
+    - key: countersignRecord
+      handler: index.countersignRecord
+    - key: findRunbooks
+      handler: index.findRunbooks
+    - key: startRunbookRun
+      handler: index.startRunbookRun
+    - key: runbookRunStatus
+      handler: index.runbookRunStatus
+    - key: recordStep
+      handler: index.recordStep
+    - key: requestStep
+      handler: index.requestStep
+    - key: validateMove
+      handler: index.validateMove
+    - key: ui
+      handler: index.uiHandler
+resources:
+  - key: panel
+    path: ui/dist
+app:
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+  runtime:
+    name: nodejs24.x
+  rovo:
+    tag: csign
+    description: "Agents ask, a second person countersigns: risky Jira moves and runbook steps."
+    keywords:
+      - approval
+      - runbook
+      - incident
+      - agent
+  storage:
+    entities:
+      - name: approval
+        attributes:
+          gateKey:
+            type: string
+          scope:
+            type: string
+          status:
+            type: string
+          createdAt:
+            type: integer
+          version:
+            type: integer
+          record:
+            type: any
+        indexes:
+          - name: by-gate
+            partition:
+              - gateKey
+            range:
+              - createdAt
+          - name: by-scope
+            partition:
+              - scope
+            range:
+              - createdAt
+          - name: by-status
+            partition:
+              - status
+            range:
+              - createdAt
+      - name: run
+        attributes:
+          issueKey:
+            type: string
+          createdAt:
+            type: integer
+          version:
+            type: integer
+          record:
+            type: any
+        indexes:
+          - name: by-issue
+            partition:
+              - issueKey
+            range:
+              - createdAt
+      - name: approvals
+        attributes:
+          gateKey:
+            type: string
+          scope:
+            type: string
+          status:
+            type: string
+          createdAt:
+            type: float
+          version:
+            type: integer
+          record:
+            type: string
+        indexes:
+          - name: by-gate
+            partition:
+              - gateKey
+            range:
+              - createdAt
+          - name: by-scope
+            partition:
+              - scope
+            range:
+              - createdAt
+          - name: by-status
+            partition:
+              - status
+            range:
+              - createdAt
+      - name: runs
+        attributes:
+          issueKey:
+            type: string
+          createdAt:
+            type: float
+          version:
+            type: integer
+          record:
+            type: string
+        indexes:
+          - name: by-issue
+            partition:
+              - issueKey
+            range:
+              - createdAt
+  id: ari:cloud:ecosystem::app/a6158fb1-1546-4378-9e7e-efe0fa40a669
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:page:confluence
+    - read:label:confluence
+    - search:confluence
+    - read:confluence-content.summary
+    - storage:app

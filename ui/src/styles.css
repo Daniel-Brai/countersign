@@ -1,0 +1,424 @@
+:root {
+  --ink: var(--ds-text, #172b4d);
+  --ink-soft: var(--ds-text-subtle, #44546f);
+  --ink-faint: var(--ds-text-subtlest, #626f86);
+  --line: var(--ds-border, #091e4224);
+  --surface: var(--ds-surface, #ffffff);
+  --surface-sunken: var(--ds-surface-sunken, #f7f8f9);
+  --ok: var(--ds-icon-success, #22a06b);
+  --warn: var(--ds-icon-warning, #e56910);
+  --bad: var(--ds-icon-danger, #c9372c);
+  --radius-small: var(--ds-border-radius-100, 4px);
+  --radius-large: var(--ds-border-radius-200, 8px);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--ds-font-family-body, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Ubuntu, 'Helvetica Neue', sans-serif);
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.shell {
+  display: grid;
+  gap: 16px;
+  padding: 2px 2px 12px;
+}
+
+.lede {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.lede strong {
+  font-weight: 600;
+}
+
+.lede span {
+  color: var(--ink-soft);
+}
+
+.micro {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.cards,
+.history ul,
+.checks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cards {
+  display: grid;
+  gap: 8px;
+}
+
+.card {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.when {
+  margin-left: auto;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Lozenge, as in Jira's status fields */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--ds-background-neutral, #091e420f);
+  color: var(--ds-text-subtle, #44546f);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pill .dot {
+  display: none;
+}
+
+.pill.pending {
+  background: var(--ds-background-information, #e9f2ff);
+  color: var(--ds-text-information, #0055cc);
+}
+
+.pill.approved,
+.pill.used {
+  background: var(--ds-background-success, #dcfff1);
+  color: var(--ds-text-success, #216e4e);
+}
+
+.pill.denied {
+  background: var(--ds-background-danger, #ffeceb);
+  color: var(--ds-text-danger, #ae2e24);
+}
+
+.title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.summary {
+  margin: -8px 0 0;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.asker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.asker strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ds-background-neutral, #091e420f);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  object-fit: cover;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px 16px;
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--radius-small);
+  background: var(--surface-sunken);
+}
+
+.details dt {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-transform: none;
+  color: var(--ink-soft);
+}
+
+.details dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.checks {
+  display: grid;
+  gap: 8px;
+}
+
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.glyph {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ds-text-inverse, #ffffff);
+}
+
+.check.pass .glyph {
+  background: var(--ok);
+}
+
+.check.warn .glyph {
+  background: var(--warn);
+}
+
+.check.fail .glyph {
+  background: var(--bad);
+}
+
+.check-text {
+  display: grid;
+}
+
+.check-label {
+  font-weight: 500;
+}
+
+.check-detail {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-soft);
+}
+
+/* Section message, as Jira shows a blocking reason */
+.blocked {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-small);
+  background: var(--ds-background-warning, #fff7d6);
+  color: var(--ink);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border: none;
+  border-radius: var(--radius-small);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  background: var(--ds-background-neutral, #091e420f);
+  color: var(--ds-text-subtle, #44546f);
+  transition: background-color 100ms ease;
+}
+
+button:not(:disabled):hover {
+  background: var(--ds-background-neutral-hovered, #091e4224);
+}
+
+button:not(:disabled):active {
+  background: var(--ds-background-neutral-pressed, #091e424f);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  background: var(--ds-background-disabled, #091e4208);
+  color: var(--ds-text-disabled, #091e424f);
+}
+
+button:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--ds-border-focused, #388bff);
+  outline-offset: 2px;
+}
+
+.primary {
+  background: var(--ds-background-brand-bold, #0c66e4);
+  color: var(--ds-text-inverse, #ffffff);
+}
+
+.primary:not(:disabled):hover {
+  background: var(--ds-background-brand-bold-hovered, #0055cc);
+}
+
+.primary:not(:disabled):active {
+  background: var(--ds-background-brand-bold-pressed, #09326c);
+}
+
+.danger {
+  background: var(--ds-background-danger-bold, #c9372c);
+  color: var(--ds-text-inverse, #ffffff);
+}
+
+.danger:not(:disabled):hover {
+  background: var(--ds-background-danger-bold-hovered, #ae2e24);
+}
+
+.danger:not(:disabled):active {
+  background: var(--ds-background-danger-bold-pressed, #5d1f1a);
+}
+
+.quiet {
+  background: transparent;
+}
+
+.quiet:not(:disabled):hover {
+  background: var(--ds-background-neutral-subtle-hovered, #091e420f);
+}
+
+.deny {
+  display: grid;
+  gap: 8px;
+}
+
+.deny label {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-transform: none;
+  color: var(--ink-soft);
+}
+
+textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 6px 8px;
+  border: 1px solid var(--ds-border-input, #8590a2);
+  border-radius: var(--radius-small);
+  background: var(--ds-background-input, #ffffff);
+  color: var(--ink);
+  font: inherit;
+}
+
+textarea:hover {
+  background: var(--ds-background-input-hovered, #f7f8f9);
+}
+
+textarea::placeholder {
+  color: var(--ds-text-subtlest, #626f86);
+}
+
+textarea[readonly] {
+  background: var(--ds-background-disabled, #091e4208);
+}
+
+.notice {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-small);
+  background: var(--ds-background-danger, #ffeceb);
+  color: var(--ink);
+}
+
+.history {
+  display: grid;
+  gap: 4px;
+}
+
+/* Fixed first column so titles line up whatever the lozenge says */
+.row {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.row .pill {
+  justify-self: start;
+  margin-top: 2px;
+}
+
+.row-text {
+  display: grid;
+  min-width: 0;
+}
+
+.row-title {
+  font-weight: 500;
+}
+
+.row-detail {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.skeleton {
+  height: 16px;
+  border-radius: var(--radius-small);
+  background: var(--ds-skeleton, #091e420f);
+}
+
+.skeleton.short {
+  width: 60%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+}

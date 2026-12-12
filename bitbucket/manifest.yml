@@ -1,0 +1,107 @@
+modules:
+  bitbucket:deploymentCheck:
+    - key: countersign-deploy
+      name: Countersign
+      description: Holds the deploy until a teammate countersigns it in Countersign.
+      function: checkDeployment
+      triggers:
+        - on-deployment-pending
+  bitbucket:mergeCheck:
+    - key: countersign-merge
+      name: Countersign
+      description: Blocks the merge until a teammate countersigns the latest commit in
+        Countersign.
+      function: checkMerge
+      triggers:
+        - on-merge
+  bitbucket:repoMainMenuPage:
+    - key: countersign-repo
+      title: Countersign
+      icon: resource:panel;icon.svg
+      resource: panel
+      resolver:
+        function: ui
+  function:
+    - key: checkDeployment
+      handler: index.checkDeployment
+    - key: checkMerge
+      handler: index.checkMerge
+    - key: ui
+      handler: index.uiHandler
+resources:
+  - key: panel
+    path: ui/dist
+app:
+  runtime:
+    name: nodejs24.x
+  storage:
+    entities:
+      - name: approval
+        attributes:
+          gateKey:
+            type: string
+          scope:
+            type: string
+          status:
+            type: string
+          createdAt:
+            type: integer
+          version:
+            type: integer
+          record:
+            type: any
+        indexes:
+          - name: by-gate
+            partition:
+              - gateKey
+            range:
+              - createdAt
+          - name: by-scope
+            partition:
+              - scope
+            range:
+              - createdAt
+          - name: by-status
+            partition:
+              - status
+            range:
+              - createdAt
+      - name: approvals
+        attributes:
+          gateKey:
+            type: string
+          scope:
+            type: string
+          status:
+            type: string
+          createdAt:
+            type: float
+          version:
+            type: integer
+          record:
+            type: string
+        indexes:
+          - name: by-gate
+            partition:
+              - gateKey
+            range:
+              - createdAt
+          - name: by-scope
+            partition:
+              - scope
+            range:
+              - createdAt
+          - name: by-status
+            partition:
+              - status
+            range:
+              - createdAt
+  id: ari:cloud:ecosystem::app/78266b6d-9bc2-46d2-b2a6-4addee05b325
+permissions:
+  scopes:
+    - read:repository:bitbucket
+    - read:pullrequest:bitbucket
+    - read:pipeline:bitbucket
+    - write:pipeline:bitbucket
+    - read:user:bitbucket
+    - storage:app
