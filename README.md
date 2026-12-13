@@ -227,4 +227,4 @@ Stored requests carry a version number, so two people deciding at once can't bot
 
 ## License
 
-MIT
+MIT, see [LICENSE](LICENSE).
